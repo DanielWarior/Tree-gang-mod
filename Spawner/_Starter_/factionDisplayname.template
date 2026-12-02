@@ -1,0 +1,51 @@
+[decal_Dummy]
+layer: onTop
+onlyOnNonPreview: true
+isVisible: if self.playerName == 'Dummy'
+xOffsetAbsolute: -56
+yOffsetAbsolute: -47
+image: ROOT:Spawner\_Starter_\Dummy.jpg
+alpha: 0.9
+hOffset: 4
+onlyWhileAlive: true
+
+imageScale: 0.065
+
+[decal_DanWarior_]
+layer: onTop
+onlyOnNonPreview: true
+isVisible: if self.playerName == 'DanWarior'
+xOffsetAbsolute: -56
+yOffsetAbsolute: -47
+image: ROOT:Spawner\_Starter_\Danil.jpg
+alpha: 0.9
+hOffset: 4
+onlyWhileAlive: true
+
+imageScale: 0.06
+
+[decal_Baha_]
+layer: onTop
+onlyOnNonPreview: true
+isVisible: if self.playerName == '{GG}Baha'
+xOffsetAbsolute: -56
+yOffsetAbsolute: -47
+image: ROOT:Spawner\_Starter_\Baha.jpg
+alpha: 0.9
+hOffset: 4
+onlyWhileAlive: true
+
+imageScale: 0.08
+
+[decal_MrMagician_]
+layer: onTop
+onlyOnNonPreview: true
+isVisible: if self.playerName == '{GG}MrMagician'
+xOffsetAbsolute: -56
+yOffsetAbsolute: -47
+image: ROOT:Spawner\_Starter_\MrMagician.jpg
+alpha: 0.9
+hOffset: 4
+onlyWhileAlive: true
+
+imageScale: 0.08
