@@ -27,6 +27,9 @@ setUnitMemory: costValue = self.priceCredits()
 autoTrigger: if memory.originalMaxAttackRange == 0
 setUnitMemory: originalMaxAttackRange = ${attack.maxAttackRange}
 
+[hiddenAction_instantiateRange2]
+autoTrigger: if self.lastConverted(withinSeconds=5)
+setUnitMemory: originalMaxAttackRange = ${attack.maxAttackRange}
 
 #Attackable Type Block ---{
 
