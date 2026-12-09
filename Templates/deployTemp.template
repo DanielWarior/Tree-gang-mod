@@ -1,0 +1,52 @@
+
+
+[core]
+@memory autodeploy: unit
+@memory allowAutodep: bool
+#THIS IS A TEMPLATE!!
+#I placed literally all these files in Templates.
+
+[action_allowAutodep]
+setUnitMemory: allowAutodep=true
+text: DoI sys.
+description:Deploys when no waypoint is active, canceled when given a new waypoint \n ◆DEVELOPED BY Expired H20/P^2 \n Technical note, DOI default is a marker, meaning it will not update\move to keep relative.
+
+text_ru:РпБ
+description_ru:Раскладывает юнита при отсутствии активного вэйпоинта, отменяется при выдаче нового выйпоинта \n ◆Разработано Expired H20/P^2 \n Техническая записка, РПБ это маркер, Он не будет Двигатся\обновлятся относительно юнита.
+
+isLocked: if memory.allowAutodep
+isLockedMessage: Currently active \n Freeze to deploy, Order to disband
+isLockedAlt:if memory.autoDeploy==nullUnit 
+isLockedAltMessage:Cannot enable if a direction is not set.
+buildSpeed: 0
+ai_isDisabled: true
+
+[action_setAutodepArea]
+text: Set autodeploy direction
+text_ru:Установить Направление Авто-Раскладывания
+isLocked:if self.maxMoveSpeed<=0
+isLockedMessage:Cannot move
+guiBuildUnit: keepUpWith_invisibleCave
+setUnitMemory: autodeploy=thisActionTarget
+#I dunno
+
+buildSpeed:0
+[hiddenAction_resetAutodeploy]
+setUnitMemory: autoDeploy=nullUnit,allowAutodep=false
+autoTriggerOnEvent: created,newWaypointGivenByPlayer
+#Resets both when given an order
+
+[hiddenAction_startAutodep]
+alsoQueueAction:deploy
+alsoTriggerOrQueueActionWithTarget: memory.autodeploy.getAsMarker
+autoTrigger: if not self.hasActiveWaypoint and memory.allowAutodep
+setUnitMemory: allowAutodep=false
+#Triggers idle deploy ■■ THERE ARE ISSUES WITH IT TURNING TO THE NEAREST TARGET BY ACCIDENT
+
+[decal_aNewStage]
+drawLineTo:self
+basePosition:memory.autoDeploy
+#I hate this file structure
+alpha: 0.4
+onlyWhenSelectedByOwnPlayer: true
+layer: beforeUi
