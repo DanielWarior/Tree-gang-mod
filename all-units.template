@@ -11,11 +11,21 @@ autoTriggerCooldownTime: 0.2s
 @memory freedomTime:number
 @memory costValue:number
 @memory aiBehaviourTimer:number
+@memory empValue:number
+@memory empDuration:number
+@memory empCooldown:number
+@memory originalMaxAttackRange:number
 
 #Sets the memory for unit cost and other things if needed
 [hiddenAction_instantiate]
 autoTriggerOnEvent: created
 setUnitMemory: costValue = self.priceCredits()
+
+
+
+[hiddenAction_instantiateRange]
+autoTrigger: if memory.originalMaxAttackRange == 0
+setUnitMemory: originalMaxAttackRange = ${attack.maxAttackRange}
 
 
 #Attackable Type Block ---{
@@ -161,9 +171,10 @@ autoTrigger: if not self.numberOfUnitsInEnemyTeam(withTag='hangar1', withinRange
 temporarilyRemoveTags: targethangar
 
 [attack]
-canAttackFlyingUnits: if not self.hasParent(withTag='gunOff')
-canAttackLandUnits: if not self.hasParent(withTag='gunOff')
-canAttackUnderwaterUnits: if not self.hasParent(withTag='gunOff')
+maxAttackRange: 1
+canAttackFlyingUnits: if not self.hasParent(withTag='gunOff') and not self.hasParent(withTag='empDisabled')
+canAttackLandUnits: if not self.hasParent(withTag='gunOff') and not self.hasParent(withTag='empDisabled')
+canAttackUnderwaterUnits: if not self.hasParent(withTag='gunOff') and not self.hasParent(withTag='empDisabled')
 
 [hiddenAction_rember]
 autoTriggerOnEvent: created
@@ -235,6 +246,71 @@ image:ROOT:shared\graphics\captureIndicator.png
 alpha: ( (memory.freedomTime + 30) - self.timeAlive() ) / 30
 
 onlyWhileAlive:true
+#--- your units do NOTHING!!!
+[hiddenAction_lossEmpValue]
+autoTrigger: if self.hasTakenDamage(laterThanSeconds=5) and not (memory.empValue < 0)
+setUnitMemory: empValue= memory.empValue-20
+
+
+
+[hiddenAction_activatingEmitterEmp]
+autoTriggerOnEvent: tookDamage(withTag="emitteremp")
+alsoTriggerAction: emitterEmp
+alsoTriggerOrQueueActionConditional: if not (memory.empCooldown > 0) and ((self.shield() < self.maxShield()/10) or self.maxShield() == 0 or self.shield() < 100)
+
+
+
+[hiddenAction_emitterEmp]
+setUnitMemory: empValue = memory.empValue + 100
+
+
+
+[hiddenAction_empDisable]
+autoTrigger: if memory.empValue >= self.hp()
+setUnitMemory: empDuration = 5, empCooldown = 10, empValue = 0
+
+
+
+[hiddenAction_empDisabled]
+autoTrigger: if memory.empDuration > 0
+setUnitStats: maxAttackRange = 0
+temporarilyAddTags: empDisabled
+
+
+
+[hiddenAction_empReenable]
+autoTrigger: if memory.empDuration <= 0
+setUnitStats: maxAttackRange = memory.originalMaxAttackRange
+temporarilyRemoveTags: empDisabled
+
+
+
+[hiddenAction_empDurationReduce]
+autoTrigger: if memory.empDuration > 0
+setUnitMemory: empDuration = memory.empDuration - 0.2
+
+
+
+[hiddenAction_empCooldownReduce]
+autoTrigger: if memory.empCooldown > 0
+setUnitMemory: empCooldown = memory.empCooldown - 0.2
+
+
+
+#- for EMP weapons that want to crowd control instead of damage
+[hiddenAction_empCooldownActive]
+autoTrigger: if memory.empCooldown > 0
+temporarilyAddTags: empCooldown
+
+
+
+[hiddenAction_empCooldownDeactivate]
+autoTrigger: if memory.empCooldown <= 0
+temporarilyRemoveTags: empCooldown
+
+
+
+
 #---
 
 [global_resource_crystal]
