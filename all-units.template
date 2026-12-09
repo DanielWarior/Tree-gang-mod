@@ -89,12 +89,14 @@ text:AI main behaviour OFF
 isVisible:if self.hasTags(includes="aiControlled") and not self.hasTags(includes="aiControlledOff") 
 ai_isDisabled:true
 temporarilyAddTags: aiControlledOff
+buildSpeed:0s
 
 [action_AiBehaviourSwitchOn]
 text:AI main behaviour ON
 isVisible:if self.hasTags(includes="aiControlled") and self.hasTags(includes="aiControlledOff") 
 ai_isDisabled:true
 temporarilyRemoveTags: aiControlledOff
+buildSpeed:0s
 
 #AI targeting Behaviour Block ---{{
 
@@ -104,7 +106,7 @@ temporarilyRemoveTags: aiControlledOff
 buildSpeed:1s
 autoTriggerCheckRate:every8Frames
 autoTrigger:if (self.hasTags(includes="aiControlled") and self.hasTags(includes="shootsLand") and not self.hasTags(includes="aiControlledOff")) and not self.hasTags(includes="notCombatUnit")
-requireConditional:if self.hasTags(includes="active") and self.timeAlive() > memory.aiBehaviourTimer + 15
+requireConditional:if self.hasTags(includes="active") and self.timeAlive() > memory.aiBehaviourTimer + 5
 
 setUnitMemory:aiBehaviourTimer=self.timeAlive()
 
@@ -120,7 +122,7 @@ addWaypoint_target_nearestUnit_tagged:land
 buildSpeed:1s
 autoTriggerCheckRate:every8Frames
 autoTrigger:if (self.hasTags(includes="aiControlled") and self.hasTags(includes="shootsAir") and not self.hasTags(includes="aiControlledOff")) and not self.hasTags(includes="notCombatUnit")
-requireConditional:if self.hasTags(includes="active") and self.timeAlive() > memory.aiBehaviourTimer + 15
+requireConditional:if self.hasTags(includes="active") and self.timeAlive() > memory.aiBehaviourTimer + 5
 
 setUnitMemory:aiBehaviourTimer=self.timeAlive()
 
@@ -136,7 +138,7 @@ addWaypoint_target_nearestUnit_tagged:air
 buildSpeed:1s
 autoTriggerCheckRate:every8Frames
 autoTrigger:if (self.hasTags(includes="aiControlled") and self.hasTags(includes="shootsSub") and not self.hasTags(includes="aiControlledOff")) and not self.hasTags(includes="notCombatUnit")
-requireConditional:if self.hasTags(includes="active") and self.timeAlive() > memory.aiBehaviourTimer + 15
+requireConditional:if self.hasTags(includes="active") and self.timeAlive() > memory.aiBehaviourTimer + 5
 
 setUnitMemory:aiBehaviourTimer=self.timeAlive()
 
@@ -181,14 +183,18 @@ autoTriggerOnEvent: created
 setUnitMemory: originalTeam = self.teamId
 
 [hiddenAction_turnOffGun]
-autoTrigger: if self.hasParent
-temporarilyAddTags:gunOff
+autoTrigger: if self.hasParent(withTag="empDisabled") and not self.hasTags(includes="infantry")
+setUnitStats:maxAttackRange=0
 
 [hiddenAction_turnOnGun]
-autoTrigger: if not self.hasParent
-temporarilyRemoveTags:gunOff
+autoTrigger: if self.hasParent and not self.hasParent(withTag="empDisabled")
+setUnitStats:maxAttackRange = memory.originalMaxAttackRange
 
+[hiddenAction_giveInfantryRange]
 
+autoTriggerOnEvent: enteredTransport, leftTransport 
+requireConditional:if (memory.originalMaxAttackRange < parent.readUnitMemory('originalMaxAttackRange', type='number')) and self.hasTags(includes="infantry")
+setUnitStats:maxAttackRange=parent.readUnitMemory('originalMaxAttackRange', type='number')
 
 #--- blehhh i capture your nuts
 [hiddenAction_bahaCaptureValue]
@@ -279,10 +285,10 @@ temporarilyAddTags: empDisabled
 
 
 [hiddenAction_empReenable]
-autoTrigger: if memory.empDuration <= 0
+autoTrigger: if memory.empDuration <= 0 and not self.hasParent
 setUnitStats: maxAttackRange = memory.originalMaxAttackRange
 temporarilyRemoveTags: empDisabled
-
+#Also reverts the infantry range
 
 
 [hiddenAction_empDurationReduce]
