@@ -190,7 +190,7 @@ autoTrigger: if self.hasParent(withTag="empDisabled") and not self.hasTags(inclu
 setUnitStats:maxAttackRange=0
 
 [hiddenAction_turnOnGun]
-autoTrigger: if self.hasParent and not self.hasParent(withTag="empDisabled")
+autoTrigger: if self.hasParent and not self.hasParent(withTag="empDisabled") and not self.hasTags(includes="infantry")
 setUnitStats:maxAttackRange = memory.originalMaxAttackRange
 
 [hiddenAction_giveInfantryRange]
