@@ -239,7 +239,15 @@ setUnitMemory: freedomTime = 0
 autoTrigger: if self.hasTakenDamage(laterThanSeconds=1) and not (memory.captureValue < 0)
 setUnitMemory: captureValue= memory.captureValue-20
 
+[decal_empAmount]
+image:ROOT:shared\graphics\empIndicator.png
+alpha: memory.empValue / self.hp()
+onlyWhileAlive:true
 
+[decal_empTimer]
+isVisible:if memory.empDuration > 0
+image:ROOT:shared\graphics\empOrb.png
+onlyWhileAlive:true
 
 [decal_captureAmount]
 #isVisible:if not self.hasTags(includes="captured")
