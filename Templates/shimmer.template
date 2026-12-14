@@ -31,7 +31,7 @@ explodeOnDeath: false
 
 [graphics]
 image: ROOT:\shared\graphics\shimmer.png
-
+teamColorsOnTurret: true
 lock_body_rotation_with_main_turret: true
 
 
