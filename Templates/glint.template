@@ -25,7 +25,7 @@ autoTriggerCooldownTime: 0.2s
 
 [graphics]
 image: ROOT:\shared\graphics\glint.png
-
+teamColorsOnTurret: true
 lock_body_rotation_with_main_turret: true
 
 
