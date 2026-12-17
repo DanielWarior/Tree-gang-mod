@@ -1,0 +1,417 @@
+[core]
+@memory fuseMax:number
+@memory setPercision:number
+@memory startpoint:unit
+@memory endpoint:unit
+@memory buddyFerry:unit
+#ROOT:pakageChicken/airbridgeFunction.template
+#Candidate ferry, used for larger ferry routes or readjustment of many ferries, preventing clustering of ferries upon a single point
+@memory status:string
+defineUnitMemory float fuseMax, unit startpoint, unit endpoint,unit buddyFerry, string status, float setPercision
+#NOTE: UpdateUnitMemory is constant and thus can be changed freely
+#Statuses may include; unemployed,job,transit,return
+
+@global path:ROOT:Templates/pakageChicken
+#added due to TGM using a nested file which apparently defaults to a buffer path layer
+
+exit_dirOffset: 0
+exit_moveAwayAmount: 115
+softCollisionOnAll: 12
+[template_uiFt]
+onlyTeam: ally
+#Image dimensions should be measured as diameter
+onlyWhenSelectedByOwnPlayer:true
+isVisible:true
+alwaysStartDirAtZero:true
+includeParentsSelection:true
+layer: beforeUI
+alpha:0.22
+color:#938de5
+[projectile_nope]
+speed:0
+life:0
+directDamage:0
+
+[decal_rubies]
+#DO NOT FORGEt; CREDIT TO P^2/PPPP-
+#HREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+#IM GOING TO WATERMARK MY ALIAS ONTO THE SPRITES LOOOLLL
+@copyFromSection:template_uiFt
+yOffsetAbsolute: 0
+xOffsetAbsolute: 0
+imageScale:4
+image: ${path}/genericCircle.png
+#Image dimension; 80^2
+#search radius says 180px
+color:#45d843
+drawLineTo:memory.endpoint
+lineWidth:10
+basePosition:unitref memory.startpoint
+#Start circle decal
+[decal_persistentIndicator]
+@copyFromSection:template_uiFt
+onlyWhenSelectedByOwnPlayer: false
+image: ${path}/statNo.png
+
+@define offsetShort:3
+@define subStr:memory.startpoint
+@define subEnd:memory.endpoint
+
+drawLineTo:unitref createMarker(${subStr}.x + ((${subEnd}.x - ${subStr}.x) / ${offsetShort}), ${subStr}.y + ((${subEnd}.y - ${subStr}.y) / ${offsetShort}), 0)
+basePosition:unitref createMarker(${subStr}.x + ((${subEnd}.x - ${subStr}.x) / 30), ${subStr}.y + ((${subEnd}.y - ${subStr}.y) / 30), 0)
+dirOffset:45
+
+color:#45d843
+imageScale:2.5
+lineWidth:6
+[decal_rubas]
+imageScale: 4
+@copyFromSection:template_uiFt
+image: ${path}/endpointMarker.png
+#Image dimension; 40^2
+
+basePosition:memory.endpoint
+[decal_roblos]
+imageScale: 1.5
+color:#9036c5
+alpha:0.4
+@copyFromSection:template_uiFt
+#unitMarker
+#Image dimension;40^2
+image: ${path}/unitMarker.png
+basePosition:memory.buddyFerry
+color:#ddd943
+
+[decal_dudebro]
+basePosition:self
+@copyFromSection:template_uiFt
+color:#ddd943
+#Honestly this image is wierd
+image: ${path}/statSu.png
+onlyWhenSelectedByOwnPlayer:false
+alpha:0.6
+imageScale:2
+alwaysStartDirAtZero:true
+isVisible:if memory.buddyFerry != nullUnit
+yOffsetAbsolute:40
+xOffsetAbsolute:30
+
+[decal_independo]
+@copyFromSection:decal_dudebro
+#Its a cross because its a decent placeholder
+image: ${path}/statNo.png
+color:#938de5
+isVisible:if self.tags(includes='activeFerry')
+# and memory.buddyFerry == nullUnit
+[decal_cranberry]
+@copyFromSection:decal_dudebro
+#Circle = unemployment?
+image: ${path}/statUn.png
+isVisible: if memory.status=='unemployed'
+color:#45d843
+#We used green for the startpoint, then blue for the endpoint, and then yellow for the buddy ferry
+#Frutiver arrow decal
+
+[decal_rublos]
+#I think this color is gold
+color:#ddd943
+@define offsetShort:1.03
+lineWidth:10
+drawLineTo:unitref createMarker(self.x + ((memory.buddyFerry.x - self.x) / ${offsetShort}), self.y + ((memory.buddyFerry.y - self.y) / ${offsetShort}), self.z)
+@copyFromSection:template_uiFt
+basePosition: self
+isVisible:if memory.buddyFerry != nullUnit
+#End circle decal
+
+#Start of section cluster "leastCommonDenominator"
+[action_settingModest]
+#Small, medium, large, by default it is set to small
+
+text: Set to modest \n (From percise)
+text_ru:Установить на средний \n (С точного)
+
+description: Sets the area precision to 8 tiles (160px) \n Reccommended for medium-traffic routes \n Usual radius of unloading, most apparent with free-dropping transports 
+description_ru: Устанавливает зону точности на 8 тайлов (160px)\n Реккомендуется для путей средней загруженности\n Обычный радиус разгрузки, наиболее очевиден с легко разгружающимся транспортом
+
+buildSpeed:1
+setUnitMemory: setPercision=160
+ai_isDisabled:true
+isVisible: if memory.setPercision == 80
+[action_settingGenerous]
+@copyFromSection:action_settingModest
+
+text: Set to generous\n (From modest)
+text_ru:Установить на Обширный \n (Со среднего)
+
+description: Sets the area precision to 16 tiles (320px) \n Only affects scatter of the departing waypoint \n (CREDIT TO P^2/PPPP-)
+description_ru:Устанавливает зону точности на 16 тайлов (320px) \n Изменяет только разброс конечного вэйпоинта  \n (CREDIT TO P^2/PPPP-)
+
+setUnitMemory: setPercision=320
+isVisible: if memory.setPercision == 160
+[action_settingPercise]
+@copyFromSection:action_settingModest
+
+text: Set to percise\n (From generous)
+text_ru: Установить на точный\n (С обширного)
+
+description: Sets the area precision to 4 tiles (80px) \n Only useful when percision is required\n (CREDIT TO P^2/PPPP-)
+description_ru: Устанавливает зону точности на 4 тайла (80px)\n Полезно только когда необходима точная высадка\n(CREDIT TO P^2/PPPP-)
+
+setUnitMemory: setPercision=80
+isVisible: if memory.setPercision == 320
+
+[action_immediateDeparture]
+@copyFromSection:action_settingModest
+
+text:Delete fuse
+description: Basically allows you to load more units if the transport isn't fully loaded
+
+text_ru:Убрать задержку
+description_ru: Позволяет загрузить больше юнитов если транспорт не полностью загружен
+
+#Disabled Temporarily due to not working correctly, h20 fix dis
+isVisible:false
+#isVisible: if memory.fuseMax >= 1
+
+setUnitMemory: fuseMax = 0
+[action_wait5s]
+@copyFromSection:action_settingModest
+
+#Disabled Temporarily due to not working correctly, h20 fix dis
+isVisible:false
+#isVisible: if memory.fuseMax < 1
+
+text:Add 5s fuse
+description: Basically allows you to load more units if the transport isn't fully loaded
+
+setUnitMemory: fuseMax = 0
+
+[template_commonSelection]
+isLocked:if memory.buddyFerry != nullUnit
+isLockedMessage:Trust me, I have a reason to not let you do this
+ai_isDisabled:true
+buildSpeed:1
+allowMultipleInQueue:false
+fireTurretXAtGround:select
+alsoTriggerAction: verifyFerry
+#Common stuff between start and endpoint setting
+
+[action_setEndpointONLY]
+text: Set endpoint (V2.6■+)
+#Lol, this decimel placement will eventually get irrational
+description: Sets the point at which the units will be delivered \n Once both points are set, ferry will become active \n (CREDIT TO P^2/PPPP-) \n ■■ IMPORTANT NOTE! \n Currently must force-unload the unit to get it to function properly
+#\n %{debug(distanceBetween(self, memory.endpoint) < memory.setpercision}
+#Attachable debug element for bools
+@copyFromSection:template_commonSelection
+setUnitMemory: endpoint=thisActionTarget.getAsMarker()
+[action_setStartpointONLY]
+text: Set Start.Pt (V2.6■+)
+description: Sets the point from which it will harvest units \n Once both points are set, ferry will become active\n (CREDIT TO P^2/PPPP-)
+@copyFromSection:template_commonSelection
+setUnitMemory: startpoint=thisActionTarget.getAsMarker()
+
+[hiddenAction_disregard]
+clearActiveWaypoint: true
+#autoTrigger: if memory.status=='transit' and distanceBetweenSquared(activeWaypointTarget, memory.endpoint) > memory.setPercision
+#Designed incase current waypoint may be outdated or simply invalid
+debugMessage:Disregarding ord.
+[hiddenAction_verifyFerry]
+requireConditional: if memory.startpoint != nullUnit and memory.endpoint != nullUnit
+#Literally just throwing events at the wall and seeing if it sticks
+setUnitMemory: status='job'
+temporarilyAddTags: activeFerry
+alsoTriggerAction: moveToStart
+alsoTriggerOrQueueActionConditional: if not self.hasActiveWaypoint
+[hiddenAction_moveToStart]
+addWaypoint_target_fromReference:memory.startpoint
+addWaypoint_type:move
+#End of section cluster "leastCommonDenominator"
+
+#CREDITS TO P^2
+
+[hiddenAction_setup]
+setUnitMemory:status='unemployed', startpoint=nullunit,endpoint=nullunit, buddyFerry=nullunit, setPercision=160, fuseMax=5
+autoTriggerOnEvent:created,newWaypointGivenByPlayer
+temporarilyAddTags:thisIsTransport
+#Why is there smoke coming out of your oven, Seymour? Uh... Ooh! That isn't smoke. It's steam. 
+
+#VERSION B; Fixed version that hopefully fixes some of the issues pretaining to "coal shoveling" and fixing the distance requirement on unloading
+[turret_select]
+
+limitingRange:99998
+#This'd be like... 100k/2 = 50k, 5k blocks
+x:0
+y:0
+projectile:nope
+
+[turret_antilock]
+limitingRange:99999999999999999999999999999999
+#Its there, it is stupidly high range
+x:0
+y:0
+projectile:nope
+
+#start section cluster "pointkid" (contains ferry point copying)
+[action_copyFerry]
+text: Copy ferry point \n %{select(memory.buddyFerry != nullUnit, '(Subordinate)', '(Unaffiliated)')}
+description: Copies the selected transport unit's ferry points \n Will update points upon return
+buildSpeed:1
+isLocked: if memory.startpoint != nullUnit or memory.endpoint != nullUnit
+isLockedMessage: A ferry point is already designated
+fireTurretXAtGround:select
+ai_isDisabled:true
+alsoTriggerAction:verifyCopy
+alsoTriggerOrQueueActionConditional:if thisActionTarget.nearestUnit(withinRange=250, withTag='activeFerry') != nullunit
+setUnitMemory:buddyFerry=thisActionTarget.nearestUnit(withinRange=250, withTag='activeFerry')
+iconExtraImage:${path}\unitMarker.png
+iconExtraIsVisible:if memory.buddyFerry != nullUnit
+[hiddenAction_verifyCopy]
+requireConditional: if memory.buddyFerry.readUnitMemory('endpoint',type='unit') != nullUnit and memory.buddyFerry.readUnitMemory('startpoint',type='unit') != nullUnit
+#DATADOOKIE
+setUnitMemory: startpoint=memory.buddyFerry.readUnitMemory('startpoint',type='unit'), endpoint=memory.buddyFerry.readUnitMemory('endpoint',type='unit'), status='job'
+
+#Deleted the tag section to prevent feudalism, a subordinate with subordinates is an extra delay
+addWaypoint_target_fromReference:memory.startpoint
+addWaypoint_type:move
+
+
+[action_updateBuddyPoint]
+text: Update buddy ferry points
+description: Updates the buddy ferry early instead of updating on return course
+isVisible:if memory.buddyFerry != nullUnit
+setUnitMemory: startpoint=memory.buddyFerry.readUnitMemory('startpoint',type='unit'), endpoint=memory.buddyFerry.readUnitMemory('endpoint',type='unit')
+ai_isDisabled:true
+buildSpeed:1
+allowMultipleInQueue:false
+#End of section cluster "pointkid"
+
+[hiddenAction_buddyGone]
+autoTrigger:if memory.buddyFerry.hp<2 and memory.buddyFerry!= nullUnit
+setUnitMemory:buddyFerry=nullUnit
+temporarilyAddTags:activeFerry
+[action_stapledOnPOsBcRwNGAF]
+text:Load unit 
+description:Compatibility for mobile users \n Loads the target without needing to load it  \n Margin of 40px \n Rushed, please don't do anything funny..
+fireTurretXAtGround:select
+addWaypoint_target_fromReference:thisActionTarget.nearestUnit(withinRange=40)
+addWaypoint_type:loadUp
+addWaypoint_prepend:true
+buildSpeed:0
+iconImage:${path}/orderMoveInto.png
+#start of section cluster "tumbler" (contains main ferry logic)
+[hiddenAction_fuseStagger]
+autoTriggerOnEvent: transportingNewUnit
+resetCustomTimer:true
+
+[hiddenAction_endOfWait]
+#The object of this section is to add automatic departure while being able to wait for passengers while partially loaded
+#PREQUISITES
+autoTrigger:if self.transportingCount>0 and"""
+ (self.customTimer >= (memory.fuseMax-1) or self.transportingCount>=${core.maxTransportingUnits})"""
+
+
+requireConditional:if memory.status=='job'
+#DATADOOKIE
+setUnitMemory:status='transit'
+
+[hiddenAction_evilVanScan]
+#Automatic loading and by extension, kidnapping units to load into the transport
+autoTrigger:if memory.status=='job' and self.customTimer >= 10 and self.transportingCount<1
+resetCustomTimer:true
+
+takeResources_searchOnly:true
+takeResources_includeUnitsWithinRange_team: own
+takeResources_triggerActionForEach:loadAttempt
+takeResources_includeUnitsWithinRange:180
+#takeResources_maxUnits:20
+
+[hiddenAction_loadAttempt]
+
+#This is just crude however, if it works it will work and either way it will not bend around any rules
+addWaypoint_target_fromReference:thisActionTarget
+addWaypoint_type:loadUp
+requireConditional:if not thisActionTarget.isFlying() and not thisActionTarget.hasParent() and not thisActionTarget.tags(includes='activeFerry') and not thisActionTarget.tags(includes='thisIsTransport') and not thisActionTarget.tags(includes='harvester')
+#End of section cluster "tumbler"
+
+[hiddenAction_startRoute]
+#MOVEMENT
+addWaypoint_target_fromReference:memory.endpoint.getOffsetRelative(x=(rnd(-(memory.setPercision/${offset}), (memory.setPercision/${offset}))),y=(rnd(-(memory.setPercision/${offset}), (memory.setPercision/${offset}))))
+@define offset:2
+#Minor shrink of scatter
+
+addWaypoint_type:move
+addWaypoint_prepend:true
+clearActiveWaypoint:true
+#FRONTENDEY
+autoTrigger: if (memory.status=='transit' and distanceBetween(self,memory.endpoint)>120) and self.transportingCount>0 and not self.hasActiveWaypoint
+debugMessage:Relocating
+
+[hiddenAction_youHaveMail]
+#I pray to fucking GOD this does not lobotomize it
+#IT DID FUCKING LOBOTOMIZE IT, TO HELL RWMODS GO.
+#PREQUISITES
+
+autoTrigger: if (distanceBetween(self, activeWaypointTarget) < 120 and self.hasActiveWaypoint(type='move')) and memory.status=='transit'
+
+
+debugMessage:unloading vehicle
+# ^ Fix for unloading requirements
+
+#Honestly, this is only really intended if it just automatically went back, which would not work with vinella units because they cannot unload while moving
+#MOVEMENT
+#memory.setpercision+ used memory.endpoint
+#clearActiveWaypoint: true
+#■ May fix ^^
+#forceUnloadTransportNow:true
+startUnloadingTransport:true
+#requireConditional:if self.isOverOpenLand
+#■■ HOTFIX UNTIL THE BUG WITH THIS SPECIFIC MOD CAN BE FIXED
+temporarilyAddTags:startUnl..
+#FRONTENDEY
+
+[hiddenAction_unloadCannotLabd]
+alsoTriggerAction:startRoute
+autoTrigger:if self.tags(includes='startUnl..') and not (self.isOverOpenLand or self.hasActiveWaypoint)
+#^ Cheap failsafe action ig.
+[hiddenAction_returnCheck]
+temporarilyRemoveTags:startUnl..
+#PREQUISITES
+autoTrigger: if self.transportingCount==0 and memory.status=='transit'
+#DATADOOKIE
+setUnitMemory:status='return'
+#Nullifies required condition, however returnMove will take care of the rest and by extension, reloading
+#FRONTENDEY
+debugMessage:Unloading procedure completed, ret...
+[hiddenAction_returnMove]
+#PREQUISITES
+autoTrigger: if self.transportingCount<1 and memory.status=='return' and not self.hasActiveWaypoint
+#MOVEMENT
+addWaypoint_target_fromReference:memory.startpoint
+addWaypoint_type:move
+#FRONTENDEY
+debugMessage:returning to St...
+
+[hiddenAction_reroll]
+#PREQUISITES
+autoTrigger: if distanceBetween(self, memory.startpoint)<150 and memory.status=='return'
+#DATADOOKIE
+setUnitMemory:status='job'
+#FRONTENDEY
+
+alsoTriggerAction: updateBuddyPoint
+alsoTriggerOrQueueActionConditional: if memory.buddyFerry != nullUnit and memory.endpoint != memory.buddyFerry.readUnitMemory('endpoint',type='unit')
+#Updates buddy ferry point if active and if it changed
+
+#General flow should be designate > Search+load > wait for fuse > departure > Unload > wait for full departure > return > return to idle
+#This should also prevent it from going idle while wrestling for endpoint space
+
+#Chicken ferry V2.35G - Recode because of delays
+
+#Mission statement
+#DNE- Improve on updating to override outdated ferry points (This can simply be provided as an update signal or button)
+#IDGAF- Allow players to set points on a sequential basis rather than simultaneously (Yet again, it can be provided as added button)
+#- hasten the scanning and loading of nearby units while stopping it from scanning invalid targets (Not really a problem, just an optimization)
+#DNE- Add minor scatter to endpoint unloading to prevent collisions (Can be integrated with the next point)
+#DNE- Prevent subordinated ferries from being selected for buddy ferries, to prevent feudalism (Feudalism is bad)
+#- Visual signals for certain states (Mainly subordinate state)
+#< If time comes, a elbow ferry may be availible to cut around enemies (Will probally use a intermediate point for this)
