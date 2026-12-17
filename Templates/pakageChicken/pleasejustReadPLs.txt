@@ -1,0 +1,15 @@
+
+ROOT:pakageChicken/airbridgeFunction.template
+PLEASE REMEMBER TO PUT THIS IN THE OUTERMOST LAYER OF THE INJECTED MOD, OTHERWISE YOU WILL HAVE TO MODIFY THIS PATH
+(JK) Bax verstapple
+
+Changelog and Mss. statement
+Mission statement (From 2.34, currently x.35J)
+DNE- Improve on updating to override outdated ferry points (This can simply be provided as an update signal or button)
+IDGAF- Allow players to set points on a sequential basis rather than simultaneously (Yet again, it can be provided as added button)
+- hasten the scanning and loading of nearby units while stopping it from scanning invalid targets (Not really a problem, just an optimization)
+< If time comes, a elbow ferry may be availible to cut around enemies (Will probally use a intermediate point for this)
+#PREVIOUS MISSION STATEMENT WAS EATEN FOR SUSTAINANCE, PLEASE DO NOT ATTEMPT TO RECOVER THE PREVIOUS MISSION STATEMENT
+
+2.35J - Fixed issue pretaining to maximum range being too HIGH and too LOW (in pre-prepared entries with stupidly high ranges)
+^^ - Fixed actions refering to non-existant projectiles
